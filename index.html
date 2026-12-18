@@ -359,6 +359,14 @@ input[type=time],input[type=date],select{
   :root:not([data-theme="light"]) .tag.wake-t{color:#fcd34d}
   :root:not([data-theme="light"]) .tag.bed-t{color:#c7d2fe}
 }
+.top .row>div:first-child{min-width:0;flex:1}
+.top h1{font-size:17.5px;line-height:1.3}
+.motiv{
+  margin-top:10px;padding:8px 11px;border-radius:13px;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-size:12.5px;font-weight:700;line-height:1.5;color:#fff;
+  border:1px solid rgba(255,255,255,.16)
+}
 
 </style>
 <script>
@@ -376,6 +384,7 @@ input[type=time],input[type=date],select{
       </div>
       <div class="pill" id="streakPill">🎯</div>
     </div>
+    <div class="motiv" id="motiv"></div>
   </header>
 
   <main>
@@ -801,7 +810,7 @@ window.FINALS = window.MID;
 const M = window.MID, C = M.COURSES;
 const LS_KEY = 'finals-v1';
 const LEGACY_KEY = 'midterm-v1';
-const VERSION = '2.2.1';
+const VERSION = '2.2.2';
 const PASS = 0.7;
 const DAYN = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const MONN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -830,7 +839,47 @@ const bkey = (k, b) => `${k}|${b.s}`;
 const phaseOf = k => (M.PHASES || []).find(p => k >= p.from && k <= p.to) || null;
 const shortDM = d => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }).format(d); } catch (e) { return `${d.getDate()}/${d.getMonth() + 1}`; } };
 const longDate = d => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(d); } catch (e) { return dkey(d); } };
-const greeting = () => `${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'} يا باشمهندس ${M.owner} 👋`;
+const DAILY_MSG = {
+  '2026-12-18': { h: '{tod} البداية القوية يا باشمهندس سيف 🚀', m: 'أصعب خطوة هي الأولى — اكسر الرهبة الليلة وابدأ مشوار الـ 26 يوم بتركيز!' },
+  '2026-12-19': { h: '{tod} الهمة يا باشمهندس سيف 💪', m: 'أول يوم بنظام النوم الثابت والجيم — ابدأها صح وهتلاقي اليوم ماشي معاك زي الساعة.' },
+  '2026-12-20': { h: 'يومك يا بطل.. قدّ عملي SAD وكويز Prob 🧪', m: 'ادخل المعمل واثق في تعبك، وخلّص أول محطة عشان تكمل بقية الأسبوع بروح عالية!' },
+  '2026-12-21': { h: '{tod} الإنجاز يا هندسة 🔥', m: 'كل صفحة بتفهمها وتحل عليها النهاردة بتشيل من عليك ضغط أسبوع قدام — استمر!' },
+  '2026-12-22': { h: '{tod} التقفيل يا سيف.. OS النهاردة 100% 🖥️', m: 'يوم راحة من الجيم عشان تستشفي وتقفّل أول مادة كاملة — خطوة عملاقة في جدولك!' },
+  '2026-12-23': { h: 'ربنا يوفقك في عملي OS يا باشمهندس 🎯', m: 'Linux وGit وPython في جيبك — ركّز واهدى وهتطلع من المعمل مبسوط!' },
+  '2026-12-24': { h: 'آخر يوم عملي يا وحش.. قفّل CN 🧪', m: 'بمجرد ما تطلع من المعمل النهاردة، ملف العملي كله اتقفل وبقيت متفرغ للنظري!' },
+  '2026-12-25': { h: 'جمعة مباركة يا سيف.. يوم تقفيل مادتين 🕌', m: 'جيم الفجرية مع صلاة الجمعة وتقفيل Prob وIS — نهاية خرافية للمرحلة الأولى!' },
+  '2026-12-26': { h: '{tod} المرحلة التانية يا بطل ⚡', m: 'النهاردة أول Mock Exam لـ OS — الغلطة اللي بتكتشفها النهاردة بتكسب بيها درجات في الامتحان!' },
+  '2026-12-27': { h: 'ليلة أول امتحان نظري يا هندسة 🛡️', m: 'إنت قفّلت OS وحلّيت الـ Mock — راجع أخطاءك بهدوء ونام 11:00 م ومطمن!' },
+  '2026-12-28': { h: 'بالتوفيق في امتحان OS يا باشمهندس سيف 🎯', m: 'أول امتحان نظري هو اللي بيفتح النفس — اقرأ السؤال للآخر وهتقفّله بإذن الله!' },
+  '2026-12-29': { h: '{tod} النشاط يا سيف.. الدور على SAD 🧩', m: 'أول امتحان خلص ورا ظهرك — النهاردة بتقفّل SAD وتثبّت الرسومات زي البرق!' },
+  '2026-12-30': { h: '{tod} التركيز يا هندسة.. يوم Mock Prob 🎲', m: 'استغل يوم الأوف في التركيز العميق — كل مسألة بتحلها بالوقت بتبني ثقتك في الامتحان.' },
+  '2026-12-31': { h: 'ختام السنة على جدعنة يا باشمهندس سيف ✨', m: 'اختم 2026 بـ Mock Exam IS وإنجاز حقيقي تفتخر بيه — السنة الجديدة هتبدأ وإنت سابق!' },
+  '2027-01-01': { h: 'سنة جديدة وطموح أعلى يا سيف 🎉', m: 'أول يوم في 2027 بجيم الصبح وكورس الألماني وMock SAD — بداية سنة الأبطال!' },
+  '2027-01-02': { h: 'ليلة امتحان SAD يا بطل.. إنت جاهز 🧩', m: 'الـ Exam Focus والـ Diagrams متظبطين — ثبت المفاتيح المهمة وسيب الباقي على ربنا.' },
+  '2027-01-03': { h: 'يوم امتحان SAD.. خش واقفّله يا هندسة 🎯', m: 'تاني امتحان نظري في جيبك — ركّز في الرسومات والتفاصيل، وبعده استشفاء ومراجعة هادية.' },
+  '2027-01-04': { h: '{tod} الثبات يا سيف.. ليلة امتحان IS 📊', m: 'خطوة كمان وتعدّي نص الفاينل — لمّ IS كويس وخد تمهيد خفيف لـ Prob عشان ترتاح بكرة!' },
+  '2027-01-05': { h: 'عدّيت نص الامتحانات يا باشمهندس سيف 🔥', m: 'امتحان IS الصبح وكورس الألماني وجيم بالليل — يوم تقيل بس إنت أثقل منه بمراحل!' },
+  '2027-01-06': { h: 'يوم امتحان Prob & Stat يا بطل 🎲', m: 'صحيانك الثابت 6:30 ص خلاك فايق للامتحان — راجع القوانين وادخل حل وأعصابك حديد!' },
+  '2027-01-07': { h: '{tod} الإصرار يا سيف.. فاضل مادتين بس 💾', m: '4 امتحانات خلصوا خلاص! النهاردة أوف جيم عشان تقفّل Storage 100% بكل تركيز.' },
+  '2027-01-08': { h: 'جمعة طيبة يا هندسة.. يوم Mock Storage 🌟', m: 'مكمل في التزامك لحد آخر نفس — ألماني وجيم وMock Storage في يوم واحد ده شغل كبار!' },
+  '2027-01-09': { h: 'ليلة امتحان Storage يا وحش 💪', m: 'الـ Formula Sheet في دماغك والتلخيص جاهز — ليلة هادية ومراجعة ذكية وتنام مرتاح.' },
+  '2027-01-10': { h: 'امتحان Storage النهاردة.. وهيفضل واحد بس 🎯', m: 'خامس امتحان نظري! خلّصه وارجع قفّل CN عشان تدخل آخر محطة وإنت رايق.' },
+  '2027-01-11': { h: 'آخر ليلة مذاكرة في الفاينل يا سيف 🏁', m: 'كل تعب الـ 25 يوم اللي فاتوا بيتوّج النهاردة — قفّل Mock CN وخلي الختام مسك!' },
+  '2027-01-12': { h: 'آخر امتحان يا باشمهندس سيف.. مبروك الإجازة 🎉', m: 'قفّلت الفاينل 6 من 6 مع ألماني يومي وجيم ونوم ثابت — احتفل يا بطل، استحقّيتها عن جدارة!' }
+};
+function dayGreeting(k) {
+  const tk = todayKey(), tod = (k === tk ? new Date().getHours() < 12 : k !== '2026-12-18') ? 'صباح' : 'مساء';
+  const entry = DAILY_MSG[k];
+  if (entry) return { h: entry.h.replace('{tod}', tod), m: entry.m };
+  if (k < M.first) return { h: `${tod} الاستعداد يا باشمهندس ${M.owner} 🚀`, m: 'جهّز كتبك ومكان مذاكرتك — خطة الـ 26 يوم هتبدأ قريب وهتفرق معاك جداً!' };
+  return { h: `${tod} الإجازة يا باشمهندس ${M.owner} 🎉`, m: 'خلّصت ماراثون الفاينل بنجاح — استمتع بإجازتك وكمل عاداتك الحلوة!' };
+}
+function setHeader(k, dateObj) {
+  const g = dayGreeting(k);
+  $('#hello').textContent = g.h;
+  $('#subdate').textContent = longDate(dateObj);
+  const mv = $('#motiv'); if (mv) mv.textContent = g.m;
+}
 const pillDays = x => { const d = Math.max(0, x.st - new Date()), dd = Math.floor(d / 864e5), hh = Math.floor(d % 864e5 / 36e5), mm2 = Math.max(1, Math.floor(d % 36e5 / 6e4)); return dd > 0 ? `🎯 ${dd} يوم` : hh > 0 ? `🎯 ${hh} س` : `🎯 ${mm2} د`; };
 const fmtScore = v => Number.isInteger(v) ? String(v) : String(v).replace(/\.0$/, '');
 const QUOTE = 'مش مهم إمتى بدأت — المهم إنك بدأت دلوقتي وما توقفش! 26 يوم التزام + ألماني يومي هيفرقوا معاك جداً يوم النتيجة.';
@@ -1132,8 +1181,7 @@ function renderToday() {
         <div class="chips"><span class="chip">🔥 سلسلة ${sk.cur}</span><span class="chip">🇩🇪 ألماني ${gsk.cur}</span>${gymChip}${sleepChip}</div></div></div></div>
     <div class="card"><h2>🗓️ خطة اليوم <small>اضغط على أي مهمة لتحديدها</small></h2>
       <ul class="tasks">${fullRows || '<li class="muted" style="padding:10px">مفيش خطة لليوم ده.</li>'}</ul></div>`;
-  $('#hello').textContent = greeting();
-  $('#subdate').textContent = longDate(date);
+  setHeader(k, date);
   const live = examsFull().find(x => new Date() >= x.st && new Date() < x.en), nx = examsFull().find(x => x.st > new Date());
   $('#streakPill').textContent = live ? '🎯 الآن' : nx ? pillDays(nx) : '🎉 خلصت';
   const on = $('#strip .on'); if (on && !renderToday.sc) { on.scrollIntoView({ inline: 'center', block: 'nearest' }); renderToday.sc = true; }
@@ -1202,7 +1250,7 @@ function renderExams() {
     ${cards}
     <div class="sec">🧪 العملي والكويز (${(M.PRACTICALS || []).length} أيام)</div>
     ${pracCards}`;
-  $('#hello').textContent = greeting(); $('#subdate').textContent = longDate(new Date());
+  setHeader(todayKey(), new Date());
 }
 
 /* ============================================================
@@ -1262,7 +1310,7 @@ function renderStats() {
     <div class="card"><h2>📚 الجاهزية لكل مادة <small>منجز / مخطط</small></h2>${courseRows}</div>
     <div class="card"><h2>💡 ملاحظات</h2>${ins.map(([e, t]) => `<div class="ins"><span>${e}</span><span>${t}</span></div>`).join('')}
       <div class="quote-box">${QUOTE}</div></div>`;
-  $('#hello').textContent = greeting(); $('#subdate').textContent = longDate(new Date());
+  setHeader(todayKey(), new Date());
 }
 
 /* ============================================================
@@ -1296,6 +1344,7 @@ function renderMore() {
       <div class="rule"><span class="e">🧪</span><div><b>مواعيد العملي</b><p>الـ PDF مش محدد ساعات العملي، فالأيام التلاتة (20/12 و23/12 و24/12) ظاهرة بأسماء المعامل وعبارة «حسب ميعاد المعمل» بدون اختلاق مواعيد رسمية.</p></div></div>
       <div class="quote-box">${QUOTE}</div></div>
     <p class="muted" style="text-align:center;font-size:12px">خطة الفاينل v${VERSION}</p>`;
+  setHeader(todayKey(), new Date());
 }
 
 /* ---------- ICS ---------- */
@@ -1465,7 +1514,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 applyTheme();
 render();
-window.__app = { get S() { return S; }, ui, dayStat, streaks, germanStreaks, courseStats, buildICS, planKeys };
+window.__app = { get S() { return S; }, ui, dayStat, streaks, germanStreaks, courseStats, buildICS, planKeys, dayGreeting };
 })();
 
 </script>
